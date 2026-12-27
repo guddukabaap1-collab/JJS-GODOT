@@ -20,6 +20,7 @@ signal hit_landed(dmg: float, is_finisher: bool, label: String)
 
 var camera_rig: Node3D
 var touch_move := Vector2.ZERO
+var touch_block := false
 var move_data := {}
 var max_hp := 100.0
 var hp := 100.0
@@ -61,6 +62,12 @@ func apply_character(new_id: String) -> void:
 	hp = max_hp
 	R6CharacterBuilder.apply_character_style(visual, char_id)
 	hp_changed.emit(hp, max_hp)
+
+func set_touch_block(active: bool) -> void:
+	touch_block = active
+	if active and not blocking:
+		block_start_time = Time.get_ticks_msec() / 1000.0
+	blocking = active
 
 func is_stunned() -> bool:
 	return stun_timer > 0.0 or knockdown_timer > 0.0
@@ -145,6 +152,9 @@ func trigger_skill(slot: int) -> void:
 			VFXSpawner.spawn_shockwave(get_tree().current_scene, center, aura, 4.8, 0.38)
 			VFXSpawner.spawn_sparks(get_tree().current_scene, center, aura, 18)
 
+	if is_player and camera_rig and camera_rig.has_method("add_shake"):
+		camera_rig.add_shake(0.32, 4.8)
+
 	if multiplayer.has_multiplayer_peer():
 		rpc("rpc_vfx", "SKILL_%d" % slot, global_position, fwd)
 
@@ -158,6 +168,8 @@ func trigger_awaken() -> void:
 	var aura: Color = move_data["aura_color"]
 	VFXSpawner.spawn_sky_beam(get_tree().current_scene, global_position, aura, 42.0, 2.2, 0.75)
 	VFXSpawner.spawn_rune_circle(get_tree().current_scene, global_position, aura, 6.8, 0.95)
+	if is_player and camera_rig and camera_rig.has_method("add_shake"):
+		camera_rig.add_shake(0.55, 8.0)
 	ult_changed.emit(ult, awakened)
 	hp_changed.emit(hp, max_hp)
 
@@ -177,6 +189,7 @@ func receive_hit(dmg: float, knockback: Vector3, is_finisher: bool, attacker: No
 
 	hp = max(0.0, hp - dmg)
 	velocity = knockback
+	R6CharacterBuilder.flash_hit(visual, Color(1.0, 0.18, 0.30) if is_finisher else Color(1.0, 0.88, 0.75))
 	if is_finisher:
 		knockdown_timer = 1.25
 		velocity.y = 8.5
@@ -265,12 +278,18 @@ func _physics_process(delta: float) -> void:
 			trigger_skill(4)
 		if Input.is_action_just_pressed("awaken"):
 			trigger_awaken()
-		var wants_block := Input.is_action_pressed("block")
+		var wants_block := Input.is_action_pressed("block") or touch_block
 		if wants_block and not blocking:
 			block_start_time = Time.get_ticks_msec() / 1000.0
 		blocking = wants_block
 	elif is_enemy_ai:
 		wish_dir = _compute_ai_step(delta)
+
+	var aura := visual.get_node_or_null("AuraRing") as MeshInstance3D
+	if aura:
+		aura.rotation.y += delta * (4.2 if awakened else 1.4)
+		var s := 1.45 if awakened else 1.0
+		aura.scale = aura.scale.lerp(Vector3(s, 1.0, s), min(1.0, delta * 8.0))
 
 	if attack_timer > 0.0:
 		attack_timer = max(0.0, attack_timer - delta)
@@ -317,7 +336,7 @@ func _compute_ai_step(delta: float) -> Vector3:
 	var to_p := p.global_position - global_position
 	to_p.y = 0.0
 	var dist := to_p.length()
-	if dist > 24.0:
+	if dist > 26.0:
 		return Vector3.ZERO
 	var dir := to_p.normalized() if dist > 0.01 else Vector3.FORWARD
 	visual.rotation.y = atan2(-dir.x, -dir.z)
@@ -326,7 +345,7 @@ func _compute_ai_step(delta: float) -> Vector3:
 	if dist > 3.6:
 		return dir
 	if ai_timer <= 0.0:
-		ai_timer = max(0.35, 1.1 - grade_level * 0.14)
+		ai_timer = max(0.45, 1.2 - grade_level * 0.14)
 		if grade_level >= 4 and randf() < 0.35:
 			trigger_skill(2)
 		else:
