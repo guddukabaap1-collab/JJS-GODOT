@@ -1,0 +1,51 @@
+; Engine configuration file.
+; Jujutsu Shenanigans 3D - Complete Godot 4.8 Project
+
+config_version=5
+
+[application]
+
+config/name="Jujutsu Shenanigans 3D"
+run/main_scene="res://scenes/main/game_root.tscn"
+config/features=PackedStringArray("4.8", "GL Compatibility")
+
+[autoload]
+
+GameState="*res://scenes/net/game_state.gd"
+NetworkManager="*res://scenes/net/network_manager.gd"
+
+[display]
+
+window/size/viewport_width=1280
+window/size/viewport_height=720
+window/stretch/mode="canvas_items"
+window/stretch/aspect="expand"
+window/handheld/orientation=0
+
+[input]
+
+move_forward={"deadzone":0.2,"events":[Object(InputEventKey,"physical_keycode":87,"unicode":119,"location":0)]}
+move_back={"deadzone":0.2,"events":[Object(InputEventKey,"physical_keycode":83,"unicode":115,"location":0)]}
+move_left={"deadzone":0.2,"events":[Object(InputEventKey,"physical_keycode":65,"unicode":97,"location":0)]}
+move_right={"deadzone":0.2,"events":[Object(InputEventKey,"physical_keycode":68,"unicode":100,"location":0)]}
+jump={"deadzone":0.2,"events":[Object(InputEventKey,"physical_keycode":32,"unicode":32,"location":0)]}
+attack={"deadzone":0.2,"events":[Object(InputEventKey,"physical_keycode":74,"unicode":106,"location":0)]}
+block={"deadzone":0.2,"events":[Object(InputEventKey,"physical_keycode":70,"unicode":102,"location":0)]}
+dash={"deadzone":0.2,"events":[Object(InputEventKey,"physical_keycode":81,"unicode":113,"location":0)]}
+skill_1={"deadzone":0.2,"events":[Object(InputEventKey,"physical_keycode":49,"unicode":49,"location":0)]}
+skill_2={"deadzone":0.2,"events":[Object(InputEventKey,"physical_keycode":50,"unicode":50,"location":0)]}
+skill_3={"deadzone":0.2,"events":[Object(InputEventKey,"physical_keycode":51,"unicode":51,"location":0)]}
+skill_4={"deadzone":0.2,"events":[Object(InputEventKey,"physical_keycode":52,"unicode":52,"location":0)]}
+awaken={"deadzone":0.2,"events":[Object(InputEventKey,"physical_keycode":71,"unicode":103,"location":0)]}
+toggle_lock={"deadzone":0.2,"events":[Object(InputEventKey,"physical_keycode":4194306,"location":0)]}
+
+[input_devices]
+
+pointing/emulate_touch_from_mouse=false
+pointing/emulate_mouse_from_touch=true
+
+[rendering]
+
+renderer/rendering_method="gl_compatibility"
+renderer/rendering_method.mobile="gl_compatibility"
+textures/vram_compression/import_etc2_astc=true

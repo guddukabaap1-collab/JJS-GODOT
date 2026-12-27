@@ -1,0 +1,64 @@
+name: Build JJS Godot 4.8 APK
+
+on:
+  push:
+    branches: [ main ]
+  workflow_dispatch:
+
+jobs:
+  build-apk:
+    runs-on: ubuntu-latest
+    env:
+      GODOT_VERSION: 4.8-stable
+      TEMPLATE_DIR: 4.8.stable
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup JDK 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - name: Download Godot 4.8 & Export Templates
+        run: |
+          wget -q "https://github.com/godotengine/godot/releases/download/${GODOT_VERSION}/Godot_v${GODOT_VERSION}_linux.x86_64.zip"
+          unzip -q "Godot_v${GODOT_VERSION}_linux.x86_64.zip"
+          sudo mv "Godot_v${GODOT_VERSION}_linux.x86_64" /usr/local/bin/godot
+          sudo chmod +x /usr/local/bin/godot
+
+          wget -q "https://github.com/godotengine/godot/releases/download/${GODOT_VERSION}/Godot_v${GODOT_VERSION}_export_templates.tpz"
+          mkdir -p "$HOME/.local/share/godot/export_templates/${TEMPLATE_DIR}"
+          unzip -q "Godot_v${GODOT_VERSION}_export_templates.tpz" -d /tmp/godot_tpl
+          mv /tmp/godot_tpl/templates/* "$HOME/.local/share/godot/export_templates/${TEMPLATE_DIR}/"
+
+      - name: Create Debug Keystore & Configure Godot Android SDK
+        run: |
+          keytool -keyalg RSA -genkeypair -alias androiddebugkey -keypass android \
+            -keystore debug.keystore -storepass android \
+            -dname "CN=Android Debug,O=Android,C=US" -validity 9999 -deststoretype pkcs12
+
+          godot --headless --editor --quit || true
+
+          mkdir -p "$HOME/.config/godot"
+          for cfg in "$HOME/.config/godot"/editor_settings-*.tres "$HOME/.config/godot/editor_settings-4.tres" "$HOME/.config/godot/editor_settings-4.8.tres"; do
+            if [ ! -f "$cfg" ]; then
+              printf '[gd_resource type="EditorSettings" format=3]\n\n[resource]\n' > "$cfg"
+            fi
+            printf '\nexport/android/android_sdk_path = "%s"\nexport/android/java_sdk_path = "%s"\nexport/android/debug_keystore = "%s/debug.keystore"\nexport/android/debug_keystore_user = "androiddebugkey"\nexport/android/debug_keystore_pass = "android"\n' \
+              "$ANDROID_HOME" "$JAVA_HOME" "$GITHUB_WORKSPACE" >> "$cfg"
+          done
+
+      - name: Export Android APK
+        run: |
+          mkdir -p build
+          godot --headless --verbose --export-debug "Android" "build/JJS-Godot-Slice.apk"
+          ls -lh build/JJS-Godot-Slice.apk
+
+      - name: Upload APK Artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: JJS-Godot4-Complete-APK
+          path: build/JJS-Godot-Slice.apk

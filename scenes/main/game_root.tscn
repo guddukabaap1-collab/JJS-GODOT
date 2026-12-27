@@ -1,0 +1,221 @@
+[gd_scene load_steps=6 format=3]
+
+[ext_resource type="Script" path="res://scenes/main/game_root.gd" id="1_root"]
+[ext_resource type="PackedScene" path="res://scenes/characters/fighter.tscn" id="2_fighter"]
+[ext_resource type="Script" path="res://scenes/arena/orbit_camera.gd" id="3_cam"]
+
+[sub_resource type="ProceduralSkyMaterial" id="Sky_1"]
+sky_top_color = Color(0.16, 0.44, 0.86, 1)
+sky_horizon_color = Color(0.76, 0.87, 0.97, 1)
+
+[sub_resource type="Sky" id="SkyObj_1"]
+sky_material = SubResource("Sky_1")
+
+[sub_resource type="Environment" id="Env_1"]
+background_mode = 2
+sky = SubResource("SkyObj_1")
+tonemap_mode = 2
+glow_enabled = true
+glow_intensity = 0.25
+glow_hdr_threshold = 0.95
+
+[node name="GameRoot" type="Node3D"]
+script = ExtResource("1_root")
+fighter_scene = ExtResource("2_fighter")
+
+[node name="WorldEnvironment" type="WorldEnvironment" parent="."]
+environment = SubResource("Env_1")
+
+[node name="DirectionalLight3D" type="DirectionalLight3D" parent="."]
+transform = Transform3D(0.866, -0.353, 0.353, 0, 0.707, 0.707, -0.5, -0.612, 0.612, 0, 22, 0)
+light_energy = 1.15
+shadow_enabled = true
+
+[node name="WorldRoot" type="Node3D" parent="."]
+
+[node name="FightersRoot" type="Node3D" parent="."]
+
+[node name="MultiplayerSpawner" type="MultiplayerSpawner" parent="."]
+_spawnable_scenes = PackedStringArray("res://scenes/characters/fighter.tscn")
+spawn_path = NodePath("../FightersRoot")
+
+[node name="CameraRig" type="Node3D" parent="."]
+script = ExtResource("3_cam")
+
+[node name="SpringArm3D" type="SpringArm3D" parent="CameraRig"]
+spring_length = 7.5
+
+[node name="Camera3D" type="Camera3D" parent="CameraRig/SpringArm3D"]
+fov = 52.0
+
+[node name="LobbyUI" type="CanvasLayer" parent="."]
+
+[node name="Root" type="Control" parent="LobbyUI"]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+
+[node name="TopBar" type="HBoxContainer" parent="LobbyUI/Root"]
+offset_left = 20.0
+offset_top = 14.0
+offset_right = 1260.0
+offset_bottom = 58.0
+
+[node name="CoinsLabel" type="Label" parent="LobbyUI/Root/TopBar"]
+text = "COINS: 500"
+
+[node name="StatusLabel" type="Label" parent="LobbyUI/Root"]
+position = Vector2(520, 64)
+text = "OFFLINE / SOLO"
+
+[node name="NetBar" type="HBoxContainer" parent="LobbyUI/Root"]
+offset_left = 740.0
+offset_top = 14.0
+offset_right = 1260.0
+offset_bottom = 58.0
+
+[node name="IPInput" type="LineEdit" parent="LobbyUI/Root/NetBar"]
+custom_minimum_size = Vector2(180, 0)
+placeholder_text = "Host IP (e.g. 192.168.1.5)"
+
+[node name="BtnHost" type="Button" parent="LobbyUI/Root/NetBar"]
+text = "HOST ROOM"
+
+[node name="BtnJoin" type="Button" parent="LobbyUI/Root/NetBar"]
+text = "JOIN IP"
+
+[node name="CharBox" type="VBoxContainer" parent="LobbyUI/Root"]
+offset_left = 20.0
+offset_top = 110.0
+offset_right = 230.0
+offset_bottom = 320.0
+
+[node name="Btn_yuji" type="Button" parent="LobbyUI/Root/CharBox"]
+text = "YUJI ITADORI"
+
+[node name="Btn_sukuna" type="Button" parent="LobbyUI/Root/CharBox"]
+text = "RYOMEN SUKUNA"
+
+[node name="Btn_gono" type="Button" parent="LobbyUI/Root/CharBox"]
+text = "GONO (LIMITLESS)"
+
+[node name="ModeBox" type="VBoxContainer" parent="LobbyUI/Root"]
+offset_left = 20.0
+offset_top = 340.0
+offset_right = 250.0
+offset_bottom = 520.0
+
+[node name="Btn_1v1" type="Button" parent="LobbyUI/Root/ModeBox"]
+text = "1v1 DUEL (JJS CITY)"
+
+[node name="Btn_ffa" type="Button" parent="LobbyUI/Root/ModeBox"]
+text = "MULTIPLAYER FFA"
+
+[node name="Btn_cave" type="Button" parent="LobbyUI/Root/ModeBox"]
+text = "CURSED CAVE (5 GRADES)"
+
+[node name="SensSlider" type="HSlider" parent="LobbyUI/Root"]
+offset_left = 960.0
+offset_top = 560.0
+offset_right = 1240.0
+offset_bottom = 590.0
+min_value = 15.0
+max_value = 120.0
+value = 45.0
+
+[node name="BtnBattle" type="Button" parent="LobbyUI/Root"]
+offset_left = 1030.0
+offset_top = 610.0
+offset_right = 1250.0
+offset_bottom = 695.0
+text = "BATTLE"
+
+[node name="BattleHUD" type="CanvasLayer" parent="."]
+visible = false
+
+[node name="Root" type="Control" parent="BattleHUD"]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+mouse_filter = 2
+
+[node name="TopHUD" type="HBoxContainer" parent="BattleHUD/Root"]
+offset_left = 20.0
+offset_top = 12.0
+offset_right = 1260.0
+offset_bottom = 58.0
+
+[node name="PlayerHP" type="ProgressBar" parent="BattleHUD/Root/TopHUD"]
+custom_minimum_size = Vector2(260, 24)
+value = 100.0
+
+[node name="PlayerUlt" type="ProgressBar" parent="BattleHUD/Root/TopHUD"]
+custom_minimum_size = Vector2(180, 18)
+
+[node name="ComboLabel" type="Label" parent="BattleHUD/Root/TopHUD"]
+custom_minimum_size = Vector2(140, 24)
+
+[node name="BtnLobby" type="Button" parent="BattleHUD/Root/TopHUD"]
+text = "LOBBY"
+
+[node name="JoyBG" type="Panel" parent="BattleHUD/Root"]
+offset_left = 36.0
+offset_top = 490.0
+offset_right = 216.0
+offset_bottom = 670.0
+
+[node name="JoyKnob" type="Panel" parent="BattleHUD/Root/JoyBG"]
+offset_left = 55.0
+offset_top = 55.0
+offset_right = 125.0
+offset_bottom = 125.0
+
+[node name="Hotbar" type="HBoxContainer" parent="BattleHUD/Root"]
+offset_left = 330.0
+offset_top = 625.0
+offset_right = 970.0
+offset_bottom = 695.0
+
+[node name="Skill1" type="Button" parent="BattleHUD/Root/Hotbar"]
+text = "1: Skill 1"
+
+[node name="Skill2" type="Button" parent="BattleHUD/Root/Hotbar"]
+text = "2: Skill 2"
+
+[node name="Skill3" type="Button" parent="BattleHUD/Root/Hotbar"]
+text = "3: Skill 3"
+
+[node name="Skill4" type="Button" parent="BattleHUD/Root/Hotbar"]
+text = "4: Skill 4"
+
+[node name="BtnAwaken" type="Button" parent="BattleHUD/Root/Hotbar"]
+text = "G: AWAKEN"
+
+[node name="ActionPad" type="Control" parent="BattleHUD/Root"]
+offset_left = 1010.0
+offset_top = 450.0
+offset_right = 1250.0
+offset_bottom = 700.0
+
+[node name="BtnM1" type="Button" parent="BattleHUD/Root/ActionPad"]
+offset_left = 135.0
+offset_top = 130.0
+offset_right = 235.0
+offset_bottom = 230.0
+text = "M1"
+
+[node name="BtnDash" type="Button" parent="BattleHUD/Root/ActionPad"]
+offset_left = 20.0
+offset_top = 135.0
+offset_right = 115.0
+offset_bottom = 220.0
+text = "DASH"
+
+[node name="BtnLock" type="Button" parent="BattleHUD/Root/ActionPad"]
+offset_left = 20.0
+offset_top = 35.0
+offset_right = 115.0
+offset_bottom = 115.0
+text = "LOCK"
